@@ -50,7 +50,6 @@
     <!-- ============================================================ -->
     <header class="bg-[#152136] text-white border-b border-slate-800 shadow-md sticky top-0 z-40">
         <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Logo Horizontal oficial -->
             <a href="https://easycoolclimatizacion.com/#catalogo" class="flex items-center gap-2.5 min-w-0">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" class="w-10 h-10 shrink-0 shadow-sm">
                     <circle cx="45" cy="45" r="45" fill="#4981F3"/>
@@ -94,9 +93,14 @@
             </div>
             <h2 class="font-brand font-black text-lg text-[#212B3B]">No se pudo cargar el equipo</h2>
             <p id="error-msg" class="text-xs text-slate-600 leading-relaxed"></p>
-            <button type="button" onclick="loadPassport()" class="px-5 py-2.5 rounded-xl bg-[#4981F3] text-white font-bold text-xs">
-                Reintentar
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+                <button type="button" onclick="loadPassport()" class="px-5 py-2.5 rounded-xl bg-[#4981F3] text-white font-bold text-xs">
+                    Reintentar
+                </button>
+                <button type="button" onclick="openDemoClientCard()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                    👁️ Ver ejemplo tarjeta cliente
+                </button>
+            </div>
         </section>
 
         <!-- 3. STICKER VACÍO / NUEVO (LISTO PARA ACTIVAR EN TERRENO) -->
@@ -120,6 +124,11 @@
                 <button type="button" onclick="openActivateFlow()" class="w-full py-3.5 px-4 rounded-2xl bg-[#4981F3] hover:bg-blue-600 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
                     <i class="fas fa-bolt"></i>
                     <span>Activar y Cargar Datos de este Equipo</span>
+                </button>
+
+                <button type="button" onclick="openDemoClientCard()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-eye text-[#4981F3]"></i>
+                    <span>Ver ejemplo de cómo lo verá el cliente</span>
                 </button>
             </div>
 
@@ -251,6 +260,14 @@
         <!-- 4. PASAPORTE ACTIVO (VISTA CLIENTE + MODO TÉCNICO EXPANDIBLE) -->
         <section id="view-passport" class="hidden space-y-4">
 
+            <!-- Banner solo visible en modo demostración -->
+            <div id="demo-mode-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-amber-950">👁️ Vista previa de ejemplo (así lo ve tu cliente)</span>
+                <button type="button" onclick="exitDemoClientCard()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-extrabold text-[11px] shrink-0">
+                    Volver
+                </button>
+            </div>
+
             <!-- Tarjeta Principal del Equipo (Vista Cliente) -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <!-- Cinta de Garantía -->
@@ -318,6 +335,175 @@
             </div>
 
             <!-- ======================================================== -->
+            <!-- COPILOTO INTELIGENTE DEL EQUIPO (3 HERRAMIENTAS CLIENTE) -->
+            <!-- ======================================================== -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#4981F3] block">Asistente 24/7 EasyCool</span>
+                        <h3 class="font-brand font-black text-sm text-[#212B3B]">Herramientas para tu Equipo</h3>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#4981F3] border border-blue-200/70">
+                        Interactivo
+                    </span>
+                </div>
+
+                <!-- Pestañas de las 3 Innovaciones -->
+                <div class="grid grid-cols-3 gap-1.5 p-3 bg-slate-50 border-b border-slate-100">
+                    <button type="button" data-ctab="consumo" onclick="setCopilotTab('consumo')" class="copilot-tab py-2.5 px-2 rounded-xl bg-[#212B3B] text-white font-extrabold text-[11px] flex flex-col items-center justify-center gap-1 shadow-xs transition">
+                        <span class="text-sm">💸</span>
+                        <span>Consumo ($)</span>
+                    </button>
+                    <button type="button" data-ctab="errores" onclick="setCopilotTab('errores')" class="copilot-tab py-2.5 px-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition">
+                        <span class="text-sm">🩺</span>
+                        <span>Códigos Error</span>
+                    </button>
+                    <button type="button" data-ctab="referidos" onclick="setCopilotTab('referidos')" class="copilot-tab py-2.5 px-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition">
+                        <span class="text-sm">🎁</span>
+                        <span>Gana $5.000</span>
+                    </button>
+                </div>
+
+                <!-- PANEL A: SIMULADOR DE CONSUMO EN PESOS CHILENOS (POR COMUNA) -->
+                <div id="ctab-panel-consumo" class="p-5 space-y-3.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-700">Equipo:</span>
+                        <span id="sim-btu-badge" class="font-mono font-extrabold text-[11px] px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#4981F3] border border-blue-200">
+                            12.000 BTU Inverter
+                        </span>
+                    </div>
+
+                    <!-- Selector de Comuna / Tarifa Eléctrica -->
+                    <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="sim-comuna-select" class="text-[11px] font-extrabold text-[#152136] flex items-center gap-1">
+                                <i class="fas fa-bolt text-amber-500"></i>
+                                <span>Comuna / Tarifa Eléctrica:</span>
+                            </label>
+                            <span id="sim-rate-pill" class="text-[10.5px] font-mono font-black text-[#4981F3] bg-white px-2 py-0.5 rounded-md border border-blue-200">
+                                $240/kWh
+                            </span>
+                        </div>
+                        <select id="sim-comuna-select" onchange="onSimComunaChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-[#4981F3] outline-none"></select>
+
+                        <!-- Input opcional si elige personalizar con su boleta -->
+                        <div id="sim-custom-rate-wrap" class="hidden pt-1 flex items-center justify-between gap-2">
+                            <label for="sim-custom-rate" class="text-[11px] font-bold text-slate-600">Valor kWh de tu boleta ($):</label>
+                            <input id="sim-custom-rate" type="number" min="100" max="600" value="240" oninput="updateEnergySimulator()" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right font-mono font-bold text-xs outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Sliders interactivos -->
+                    <div class="space-y-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1">
+                                <label for="sim-hours" class="text-slate-700">Uso diario promedio</label>
+                                <span id="sim-hours-val" class="text-[#4981F3] font-black">4 hrs / día</span>
+                            </div>
+                            <input id="sim-hours" type="range" min="1" max="16" value="4" oninput="updateEnergySimulator()" class="w-full accent-[#4981F3] cursor-pointer">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>1 hr</span>
+                                <span>8 hrs</span>
+                                <span>16 hrs</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-1 border-t border-slate-200/70">
+                            <div class="flex justify-between font-bold mb-1">
+                                <label for="sim-temp" class="text-slate-700">Temperatura elegida</label>
+                                <span id="sim-temp-val" class="text-emerald-700 font-black">23 °C (Eco)</span>
+                            </div>
+                            <input id="sim-temp" type="range" min="18" max="25" value="23" oninput="updateEnergySimulator()" class="w-full accent-emerald-500 cursor-pointer">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>18 °C (Máx. frío)</span>
+                                <span>23 °C (Eco)</span>
+                                <span>25 °C</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultados en Pesos -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 text-center">
+                            <span class="text-[10px] font-extrabold uppercase text-blue-800 block">Gasto por Hora</span>
+                            <strong id="sim-cost-hour" class="font-brand font-black text-xl text-[#152136] block mt-0.5">$125</strong>
+                            <span class="text-[10px] text-blue-700">CLP aprox. / hora</span>
+                        </div>
+                        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3 text-center">
+                            <span class="text-[10px] font-extrabold uppercase text-emerald-800 block">Estimado al Mes</span>
+                            <strong id="sim-cost-month" class="font-brand font-black text-xl text-emerald-950 block mt-0.5">$15.000</strong>
+                            <span id="sim-month-sub" class="text-[10px] text-emerald-700">30 días (4 hrs/día)</span>
+                        </div>
+                    </div>
+
+                    <div id="sim-eco-tip" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-[11px] text-emerald-900 font-medium leading-snug">
+                        ✅ <strong>Punto óptimo Inverter:</strong> Usar tu equipo en 23 °C reduce el consumo eléctrico hasta en un 30% frente a 19 °C.
+                    </div>
+                </div>
+
+                <!-- PANEL B: DECODIFICADOR DE CÓDIGOS DE ERROR + TRIAJE WHATSAPP -->
+                <div id="ctab-panel-errores" class="hidden p-5 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-700">¿Parpadea una luz o sale un código?</span>
+                        <select id="err-brand-select" onchange="changeErrorBrand(this.value)" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-extrabold text-[#212B3B] outline-none">
+                            <option value="Hisense">Hisense</option>
+                            <option value="Trane">Trane</option>
+                            <option value="Daikin">Daikin</option>
+                            <option value="General">Otra / Inverter</option>
+                        </select>
+                    </div>
+
+                    <div id="err-codes-grid" class="grid grid-cols-3 gap-1.5"></div>
+
+                    <div id="err-detail-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <strong id="err-detail-title" class="font-brand font-black text-sm text-[#212B3B]">—</strong>
+                            <span id="err-detail-severity" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Revisión</span>
+                        </div>
+                        <p id="err-detail-meaning" class="text-slate-700 leading-snug"></p>
+                        <div class="bg-white border border-slate-200/80 rounded-xl p-2.5 text-[11px] text-slate-600">
+                            <strong class="text-slate-800 block mb-0.5">💡 Qué puedes probar antes:</strong>
+                            <span id="err-detail-check"></span>
+                        </div>
+                        <a id="err-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
+                            <i class="fab fa-whatsapp text-sm"></i>
+                            <span>Enviar este diagnóstico a José</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- PANEL C: CLUB REFERIDOS EASYCOOL ($5.000 DESCUENTO) -->
+                <div id="ctab-panel-referidos" class="hidden p-5 space-y-3.5 text-xs">
+                    <div class="bg-gradient-to-br from-[#152136] to-[#1d3b66] text-white rounded-2xl p-4 space-y-1.5 relative overflow-hidden">
+                        <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                            Club Clientes EasyCool
+                        </span>
+                        <h4 class="font-brand font-black text-base leading-snug">
+                            Gana $5.000 de descuento en tu próxima mantención
+                        </h4>
+                        <p class="text-[11px] text-blue-100 leading-relaxed">
+                            Si un vecino, amigo o familiar instala o mantiene su aire acondicionado con nosotros usando tu código, <strong>tú ganas $5.000 de abono</strong> en tu siguiente visita.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Tu Código de Referido</span>
+                            <strong id="ref-code-display" class="font-mono font-black text-base text-[#4981F3]">EC-001</strong>
+                        </div>
+                        <button type="button" onclick="copyReferralCode()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-[11px] transition">
+                            <i class="fas fa-copy mr-1"></i>Copiar Código
+                        </button>
+                    </div>
+
+                    <a id="ref-wa-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-base"></i>
+                        <span>Compartir con un Amigo por WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
             <!-- PANEL PRIVADO MODO TÉCNICO (SOLO VISIBLE CON PIN)        -->
             <!-- ======================================================== -->
             <div id="tech-panel" class="hidden space-y-4">
@@ -341,7 +527,6 @@
                         <p id="priv-notas-row" class="hidden text-blue-200"><i class="fas fa-sticky-note w-4"></i> <span id="priv-notas"></span></p>
                     </div>
 
-                    <!-- Botones Rápidos Terreno -->
                     <div class="grid grid-cols-3 gap-2 text-xs">
                         <a id="priv-btn-waze" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-[#33CCFF] text-slate-950 font-extrabold text-center">
                             <i class="fab fa-waze"></i> Waze
@@ -354,6 +539,17 @@
                         </a>
                     </div>
 
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button type="button" onclick="openEditEquipoModal()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fas fa-edit text-blue-300"></i>
+                            <span>Editar / Reasignar</span>
+                        </button>
+                        <button type="button" onclick="openLiberarModal()" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fas fa-undo-alt"></i>
+                            <span>Liberar Sticker</span>
+                        </button>
+                    </div>
+
                     <button type="button" onclick="openBitacoraModal()" class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
                         <i class="fas fa-plus-circle"></i>
                         <span>Registrar Visita + Subir PDF/Foto a Drive</span>
@@ -361,7 +557,7 @@
                 </div>
             </div>
 
-            <!-- Historial de Visitas (Público resumido o Privado completo con Drive) -->
+            <!-- Historial de Visitas -->
             <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="font-brand font-black text-sm text-[#212B3B] flex items-center gap-1.5">
@@ -379,7 +575,7 @@
             <!-- Acceso discreto para Técnico -->
             <div id="tech-unlock-footer" class="text-center pt-1">
                 <button type="button" onclick="handleTechButton()" class="text-[11px] font-bold text-slate-400 hover:text-[#4981F3] transition">
-                    <i class="fas fa-wrench mr-1"></i>Acceso Técnico EasyCool (Expediente Drive)
+                    <i class="fas fa-wrench mr-1"></i>Acceso Técnico EasyCool (Editar / Drive)
                 </button>
             </div>
         </section>
@@ -403,6 +599,169 @@
                     Desbloquear Modo Técnico
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL: EDITAR / REASIGNAR DATOS DEL EQUIPO                   -->
+    <!-- ============================================================ -->
+    <div id="modal-edit-equipo" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeEditEquipoModal()">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[92vh] overflow-y-auto">
+            <div class="bg-[#152136] text-white px-5 py-4 flex items-center justify-between sticky top-0">
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-blue-300 block">Corregir o Cambiar Titular</span>
+                    <h3 class="font-brand font-black text-base">Editar Equipo <span id="edit-eq-id-label" class="font-mono text-amber-300"></span></h3>
+                </div>
+                <button type="button" onclick="closeEditEquipoModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+            </div>
+
+            <form onsubmit="submitEditEquipo(event)" class="p-5 space-y-3 text-xs sm:text-sm">
+                <div>
+                    <label for="edit-cliente" class="block text-xs font-bold text-slate-700 mb-1">Nombre del Cliente *</label>
+                    <input id="edit-cliente" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-telefono" class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Cliente *</label>
+                        <input id="edit-telefono" type="tel" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                    </div>
+                    <div>
+                        <label for="edit-ubicacion" class="block text-xs font-bold text-slate-700 mb-1">Ubicación</label>
+                        <input id="edit-ubicacion" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-direccion" class="block text-xs font-bold text-slate-700 mb-1">Dirección y Comuna *</label>
+                    <input id="edit-direccion" type="text" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label for="edit-marca" class="block text-xs font-bold text-slate-700 mb-1">Marca *</label>
+                        <select id="edit-marca" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="Hisense">Hisense</option>
+                            <option value="Trane">Trane</option>
+                            <option value="Daikin">Daikin</option>
+                            <option value="Midea">Midea</option>
+                            <option value="Anwo">Anwo</option>
+                            <option value="Clark">Clark</option>
+                            <option value="LG">LG</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Otra">Otra</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-btu" class="block text-xs font-bold text-slate-700 mb-1">Capacidad *</label>
+                        <select id="edit-btu" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="9.000 BTU">9.000 BTU</option>
+                            <option value="12.000 BTU">12.000 BTU</option>
+                            <option value="18.000 BTU">18.000 BTU</option>
+                            <option value="22.000 BTU">22.000 BTU</option>
+                            <option value="24.000 BTU">24.000 BTU</option>
+                            <option value="36.000 BTU">36.000 BTU</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="edit-gas" class="block text-xs font-bold text-slate-700 mb-1">Refrigerante</label>
+                        <select id="edit-gas" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="R32">R32</option>
+                            <option value="R410A">R410A</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-modelo" class="block text-xs font-bold text-slate-700 mb-1">Modelo</label>
+                        <input id="edit-modelo" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                    </div>
+                    <div>
+                        <label for="edit-serie" class="block text-xs font-bold text-slate-700 mb-1">N° de Serie</label>
+                        <input id="edit-serie" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-bomba" class="block text-xs font-bold text-slate-700 mb-1">Bomba Condensado</label>
+                        <select id="edit-bomba" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="No">No tiene</option>
+                            <option value="Wipcool P-16">Wipcool P-16</option>
+                            <option value="Aspen Mini Orange">Aspen Mini Orange</option>
+                            <option value="Wipcool P-32">Wipcool P-32</option>
+                            <option value="Aspen Maxi Orange">Aspen Maxi Orange</option>
+                            <option value="Otra bomba">Otra bomba</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-fecha" class="block text-xs font-bold text-slate-700 mb-1">Fecha Instalación *</label>
+                        <input id="edit-fecha" type="date" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-garantia" class="block text-xs font-bold text-slate-700 mb-1">Garantía</label>
+                        <select id="edit-garantia" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="3 Años EasyCool">🛡️ 3 Años EasyCool (Equipo + Inst.)</option>
+                            <option value="1 Año Instalación">🔧 1 Año Garantía Instalación</option>
+                            <option value="Solo Mantención">🛠️ Equipo Existente (Solo Mantención)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-ciclo" class="block text-xs font-bold text-slate-700 mb-1">Ciclo Mantención</label>
+                        <select id="edit-ciclo" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 font-semibold focus:bg-white focus:border-[#4981F3] outline-none">
+                            <option value="12">Cada 12 meses (Anual)</option>
+                            <option value="6">Cada 6 meses (Semestral)</option>
+                            <option value="3">Cada 3 meses (Comercial)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-notas" class="block text-xs font-bold text-slate-700 mb-1">Notas técnicas internas</label>
+                    <input id="edit-notas" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 focus:bg-white focus:border-[#4981F3] outline-none">
+                </div>
+
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeEditEquipoModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Cancelar</button>
+                    <button type="submit" id="btn-save-edit-eq" class="w-2/3 py-2.5 rounded-xl bg-[#4981F3] hover:bg-blue-600 text-white font-extrabold text-xs sm:text-sm transition">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL: LIBERAR STICKER QR (PARA LIMPIAR PRUEBAS)             -->
+    <!-- ============================================================ -->
+    <div id="modal-liberar" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeLiberarModal()">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-rose-100 block">Dejar Sticker Disponible</span>
+                    <h3 class="font-brand font-black text-base">Liberar <span id="lib-id-label" class="font-mono"></span></h3>
+                </div>
+                <button type="button" onclick="closeLiberarModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <p class="text-slate-700 leading-relaxed">
+                    Esto eliminará los datos actuales de este código QR para dejarlo nuevamente como <strong>Sticker Nuevo sin activar</strong> listo para asignarlo a un cliente real.
+                </p>
+                <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
+                    <input id="chk-borrar-bitacora" type="checkbox" checked class="rounded border-slate-300 text-rose-600">
+                    <span class="font-bold text-slate-700">Borrar también las visitas de prueba del historial</span>
+                </label>
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeLiberarModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Cancelar</button>
+                    <button type="button" id="btn-confirm-liberar" onclick="confirmLiberarSticker()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold transition">
+                        Sí, Liberar
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -466,7 +825,6 @@
                     <textarea id="bit-resumen" rows="2" required placeholder="Ej. Lavado de serpentín y filtros, aplicación de espuma germicida y pastilla alguicida. Operando óptimo." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 focus:bg-white focus:border-[#4981F3] outline-none"></textarea>
                 </div>
 
-                <!-- Subida de Informe PDF o Foto Comprimida a Drive (Cuida tus 5 GB) -->
                 <div class="bg-blue-50 border border-dashed border-[#4981F3] rounded-2xl p-3">
                     <label for="bit-file" class="block text-xs font-extrabold text-[#152136] mb-1">
                         📎 Adjuntar Informe PDF o Foto (se guarda en tu Google Drive)
@@ -493,11 +851,6 @@
     </div>
 
     <script>
-        // ============================================================
-        // CONEXIÓN DIRECTA CON TU GOOGLE APPS SCRIPT (SIN CLAVE PÚBLICA)
-        // Solo expone datos seguros de garantía en modo pasaporte;
-        // todo lo privado y escrituras exigen tu PIN_SECRETO en el servidor.
-        // ============================================================
         const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyqSkB9s5JURj9fu7MJ_qU78we2Vp9EXne1CSmygeAcfdn_kMKeDabJ31Wnmj1x9xOa/exec";
         const WA_EASYCOOL = "56957776174";
         const STORAGE_TECH_PIN = "easycool_tech_pin_qr";
@@ -507,7 +860,95 @@
         let currentPublicData = null;
         let currentPrivateData = null;
         let techUnlocked = false;
-        let pendingPinAction = null; // "activate" | "unlock"
+        let pendingPinAction = null;
+        let isDemoMode = false;
+        let selectedErrorBrand = "Hisense";
+        let selectedErrorIndex = 0;
+
+        // Tarifas residenciales BT1 referenciales (IVA incluido) por comuna en Santiago / RM
+        const TARIFAS_COMUNAS_RM = [
+            { comuna: "Providencia", dist: "Enel", tarifa: 240 },
+            { comuna: "Las Condes", dist: "Enel", tarifa: 240 },
+            { comuna: "Vitacura", dist: "Enel", tarifa: 240 },
+            { comuna: "Lo Barnechea", dist: "Enel", tarifa: 240 },
+            { comuna: "Ñuñoa", dist: "Enel", tarifa: 240 },
+            { comuna: "La Reina", dist: "Enel", tarifa: 240 },
+            { comuna: "Peñalolén", dist: "Enel", tarifa: 240 },
+            { comuna: "Macul", dist: "Enel", tarifa: 240 },
+            { comuna: "Santiago Centro", dist: "Enel", tarifa: 240 },
+            { comuna: "La Florida", dist: "Enel", tarifa: 240 },
+            { comuna: "Maipú", dist: "Enel", tarifa: 240 },
+            { comuna: "San Joaquín", dist: "Enel", tarifa: 240 },
+            { comuna: "San Miguel", dist: "Enel", tarifa: 240 },
+            { comuna: "Quilicura", dist: "Enel", tarifa: 240 },
+            { comuna: "Huechuraba", dist: "Enel", tarifa: 240 },
+            { comuna: "Pudahuel", dist: "Enel", tarifa: 240 },
+            { comuna: "Estación Central", dist: "Enel", tarifa: 240 },
+            { comuna: "Cerrillos", dist: "Enel", tarifa: 240 },
+            { comuna: "Recoleta", dist: "Enel", tarifa: 240 },
+            { comuna: "Independencia", dist: "Enel", tarifa: 240 },
+            { comuna: "Conchalí", dist: "Enel", tarifa: 240 },
+            { comuna: "Renca", dist: "Enel", tarifa: 240 },
+            { comuna: "Quinta Normal", dist: "Enel", tarifa: 240 },
+            { comuna: "Lo Prado", dist: "Enel", tarifa: 240 },
+            { comuna: "Cerro Navia", dist: "Enel", tarifa: 240 },
+            { comuna: "La Cisterna", dist: "Enel", tarifa: 240 },
+            { comuna: "Lo Espejo", dist: "Enel", tarifa: 240 },
+            { comuna: "Pedro Aguirre Cerda", dist: "Enel", tarifa: 240 },
+            { comuna: "San Ramón", dist: "Enel", tarifa: 240 },
+            { comuna: "La Granja", dist: "Enel", tarifa: 240 },
+            { comuna: "Lampa", dist: "Enel", tarifa: 242 },
+            { comuna: "San Bernardo", dist: "CGE", tarifa: 247 },
+            { comuna: "El Bosque", dist: "CGE", tarifa: 247 },
+            { comuna: "La Pintana", dist: "CGE", tarifa: 247 },
+            { comuna: "Padre Hurtado", dist: "CGE", tarifa: 247 },
+            { comuna: "Peñaflor", dist: "CGE", tarifa: 247 },
+            { comuna: "Talagante", dist: "CGE", tarifa: 247 },
+            { comuna: "Calera de Tango", dist: "CGE", tarifa: 247 },
+            { comuna: "Puente Alto", dist: "CGE / EEPA", tarifa: 260 },
+            { comuna: "Pirque", dist: "CGE", tarifa: 260 },
+            { comuna: "San José de Maipo", dist: "EEPA", tarifa: 265 },
+            { comuna: "Buin", dist: "CGE", tarifa: 261 },
+            { comuna: "Paine", dist: "CGE", tarifa: 261 },
+            { comuna: "Isla de Maipo", dist: "CGE", tarifa: 261 },
+            { comuna: "Melipilla", dist: "CGE", tarifa: 261 },
+            { comuna: "Colina", dist: "Enel Colina", tarifa: 270 }
+        ];
+
+        const ERROR_CODES_DB = {
+            Hisense: [
+                { code: "E1", label: "Sensor Amb.", severity: "Técnico", meaning: "Falla o desconexión en el sensor de temperatura ambiente de la unidad interior.", check: "Baja el automático del aire por 5 minutos y vuelve a encender. Si reaparece, requiere revisión de sensor." },
+                { code: "E4", label: "Turbina Int.", severity: "Urgente", meaning: "Anomalía en el motor del ventilador interior o bloqueo de turbina.", check: "Apaga el equipo desde el control y verifica que nada obstruya la salida de aire." },
+                { code: "P4", label: "Voltaje/Comp.", severity: "Protección", meaning: "Protección del compresor Inverter por variación de voltaje o sobrecalentamiento exterior.", check: "Revisa que la unidad exterior tenga ventilación libre y reinicia desde el automático tras 5 min." },
+                { code: "F0", label: "Gas / Presión", severity: "Técnico", meaning: "Posible baja carga de refrigerante R32 o obstrucción en el circuito.", check: "Requiere medición instrumental de presión y hermeticidad por técnico EasyCool." },
+                { code: "E2", label: "Sensor Pozo", severity: "Técnico", meaning: "Error en el sensor de temperatura del serpentín evaporador.", check: "Limpia los filtros de malla superiores y prueba reiniciar el equipo." },
+                { code: "💧 Goteo", label: "Agua / Bomba", severity: "Mantención", meaning: "Bandeja de condensado saturada o bomba de desagüe obstruida por algas/polvo.", check: "Apaga el equipo para evitar manchas en el muro y agenda limpieza de drenaje." }
+            ],
+            Trane: [
+                { code: "E1", label: "Comunicación", severity: "Técnico", meaning: "Pérdida de señal de comunicación entre la unidad interior y exterior.", check: "Corta la energía en el tablero eléctrico durante 5 minutos para resetear ambas tarjetas." },
+                { code: "E3", label: "Ventilador", severity: "Urgente", meaning: "Velocidad fuera de rango en el ventilador de la unidad interior.", check: "Apaga el equipo y agenda revisión técnica de motor/placa." },
+                { code: "E5", label: "Corriente", severity: "Protección", meaning: "Protección por sobrecorriente o condensador exterior sucio.", check: "Verifica que la unidad exterior no esté tapada con objetos y reinicia en 5 min." },
+                { code: "EC", label: "Refrigerante", severity: "Técnico", meaning: "Detección de bajo rendimiento por falta de refrigerante.", check: "Requiere revisión técnica con manómetro y detector de fugas." },
+                { code: "P1", label: "Voltaje Red", severity: "Protección", meaning: "Voltaje domiciliario fuera de rango seguro (muy alto o muy bajo).", check: "Espera unos minutos a que se estabilice el suministro eléctrico y vuelve a encender." },
+                { code: "💧 Goteo", label: "Agua / Bomba", severity: "Mantención", meaning: "Obstrucción en manguera de desagüe o mantención de bomba pendiente.", check: "Apaga el aire acondicionado y coordina limpieza de bandeja y bomba." }
+            ],
+            Daikin: [
+                { code: "U4", label: "Comunicación", severity: "Técnico", meaning: "Falla de comunicación entre unidad interior y condensadora exterior.", check: "Baja el interruptor automático del aire por 5 minutos y vuelve a subirlo." },
+                { code: "A5", label: "Filtros/Pres.", severity: "Mantención", meaning: "Protección por intercambiador sucio o filtros obstruidos.", check: "Retira y lava con agua los filtros de malla superiores, déjalos secar y reinicia." },
+                { code: "E5", label: "Compresor", severity: "Técnico", meaning: "Activación de protección térmica del compresor Inverter.", check: "Apaga el equipo 10 minutos y verifica que la unidad exterior tenga flujo de aire libre." },
+                { code: "L5", label: "Inverter", severity: "Urgente", meaning: "Sobrecorriente instantánea en módulo Inverter exterior.", check: "Requiere diagnóstico instrumental de consumo y placa exterior." },
+                { code: "H9", label: "Sensor Ext.", severity: "Técnico", meaning: "Error en termistor de temperatura de aire exterior.", check: "Reinicia desde el tablero eléctrico; si persiste, requiere cambio de sensor." },
+                { code: "💧 Goteo", label: "Agua / Bomba", severity: "Mantención", meaning: "Drenaje de condensado obstruido o bomba requiere higienización.", check: "Apaga el equipo para proteger tu muro y agenda mantención preventiva." }
+            ],
+            General: [
+                { code: "E1", label: "Sensor / Com.", severity: "Técnico", meaning: "Falla en sensor de temperatura o comunicación interior-exterior.", check: "Baja el automático eléctrico por 5 minutos y vuelve a encender." },
+                { code: "E4", label: "Turbina Int.", severity: "Urgente", meaning: "Falla en el ventilador interior.", check: "Apaga el equipo y solicita revisión técnica." },
+                { code: "EC / F0", label: "Gas R32", severity: "Técnico", meaning: "Baja presión de gas refrigerante en el sistema.", check: "Requiere revisión de hermeticidad y carga por técnico certificado." },
+                { code: "P1 / P4", label: "Voltaje", severity: "Protección", meaning: "Protección electrónica por variación de voltaje eléctrico.", check: "Espera 5 minutos con el equipo apagado y vuelve a encender." },
+                { code: "❄️ No enfría", label: "Bajo Rend.", severity: "Mantención", meaning: "Filtros saturados de polvo o serpentín requiere lavado profundo.", check: "Lava los filtros de malla; si sigue sin enfriar, agenda visita." },
+                { code: "💧 Goteo", label: "Agua / Bomba", severity: "Mantención", meaning: "Drenaje obstruido o bomba de condensado saturada.", check: "Apaga el equipo y coordina limpieza de desagüe." }
+            ]
+        };
 
         function getApiUrl() {
             return (localStorage.getItem("easycool_crm_api_url") || DEFAULT_API_URL).trim();
@@ -572,12 +1013,16 @@
         // 1. CARGA INICIAL DEL PASAPORTE QR
         // ============================================================
         async function loadPassport() {
+            initComunaSelectOptions();
+
             const params = new URLSearchParams(window.location.search);
             currentEquipmentId = (params.get("id") || "EC-001").trim().toUpperCase();
 
             document.getElementById("header-code-pill").textContent = currentEquipmentId;
             document.getElementById("loading-id-sub").textContent = `Consultando código ${currentEquipmentId}...`;
             showOnlySection("view-loading");
+
+            const isEmbeddedPreview = (window.self !== window.top);
 
             try {
                 const apiUrl = getApiUrl();
@@ -592,8 +1037,11 @@
                 isEquipmentRegistered = Boolean(data.registrado);
 
                 if (!isEquipmentRegistered) {
+                    if (isEmbeddedPreview && !params.get("id")) {
+                        openDemoClientCard();
+                        return;
+                    }
                     renderUnregisteredView();
-                    // Si José ya tiene su PIN guardado en el celular, abre el formulario listo al instante
                     if (getSavedPin()) {
                         showActivationForm();
                     }
@@ -604,12 +1052,15 @@
                 renderPublicPassport(data.equipo, data.historial || []);
                 showOnlySection("view-passport");
 
-                // Si ya estaba desbloqueado en este teléfono, carga también el expediente privado
                 const savedPin = getSavedPin();
                 if (savedPin) {
                     await tryUnlockTechMode(savedPin, true);
                 }
             } catch (err) {
+                if (isEmbeddedPreview) {
+                    openDemoClientCard();
+                    return;
+                }
                 document.getElementById("error-msg").textContent = String(err.message || err);
                 showOnlySection("view-error");
             }
@@ -625,14 +1076,14 @@
 
         function renderPublicPassport(eq, historial) {
             document.getElementById("pub-title").textContent = `${eq.marca} ${eq.btu}`;
-            document.getElementById("pub-sub").textContent = `Ubicación: ${eq.ubicacion || "Sin especificar"}`;
+            const comunaTag = eq.comuna ? ` (${eq.comuna})` : "";
+            document.getElementById("pub-sub").textContent = `Ubicación: ${eq.ubicacion || "Sin especificar"}${comunaTag}`;
             document.getElementById("pub-garantia-badge").textContent = eq.garantia || "EasyCool";
             document.getElementById("pub-inst-date").textContent = formatDateCL(eq.fechaInstalacion);
             document.getElementById("pub-gas-model").textContent = `${eq.gas || "R32"}${eq.modelo ? " • " + eq.modelo : ""}`;
             document.getElementById("pub-bomba").textContent = eq.bomba || "No";
             document.getElementById("pub-owner").textContent = eq.primerNombre || "Cliente";
 
-            // Calcular fecha última visita (bitácora o instalación) y próxima mantención
             const lastDateISO = (historial.length && historial[0].fecha) ? historial[0].fecha : eq.fechaInstalacion;
             const lastDateObj = parseISODate(lastDateISO);
             const nextDateObj = addMonths(lastDateObj, eq.cicloMeses || 12);
@@ -666,9 +1117,13 @@
                 statusIcon.innerHTML = '<i class="fas fa-shield-alt"></i>';
             }
 
-            // Enlace WhatsApp personalizado para el cliente
             const waMsg = `Hola José! Escaneé el Pasaporte QR de mi equipo *${eq.marca} ${eq.btu}* (Código *${eq.id}*) y quiero agendar mantención o soporte técnico ❄️`;
             document.getElementById("pub-wa-btn").href = `https://wa.me/${WA_EASYCOOL}?text=${encodeURIComponent(waMsg)}`;
+
+            applyDetectedComuna(eq.comuna);
+            updateEnergySimulator();
+            initErrorDecoder(eq.marca);
+            initReferralCard(eq.id);
 
             renderHistoryList(historial, false);
         }
@@ -693,18 +1148,27 @@
                 if (isPrivate && item.amperaje) metrics.push(`⚡ Amp: <strong>${escapeHtml(item.amperaje)}</strong>`);
                 if (isPrivate && item.vacioMicrones) metrics.push(`🔧 Vacío: <strong>${escapeHtml(item.vacioMicrones)}</strong>`);
 
-                const fileBtn = (isPrivate && item.linkArchivo)
+                const fileBtn = item.linkArchivo
                     ? `<a href="${escapeHtml(item.linkArchivo)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#4981F3] border border-blue-200 font-extrabold text-[11px] transition">
                            <i class="fas fa-file-pdf"></i>
-                           <span>Ver Informe / Foto en Drive</span>
+                           <span>Ver Informe / Foto Adjunta</span>
                        </a>`
+                    : "";
+
+                const delBtn = (isPrivate && item.id)
+                    ? `<button type="button" onclick="deleteVisitaBitacora('${escapeHtml(item.id)}')" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition" title="Borrar visita de prueba">
+                           <i class="fas fa-trash-alt text-[11px]"></i>
+                       </button>`
                     : "";
 
                 return `
                     <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 text-xs space-y-1">
                         <div class="flex items-center justify-between gap-2">
                             <strong class="text-[#212B3B] font-extrabold">${escapeHtml(item.tipo)}</strong>
-                            <span class="text-[10.5px] font-bold text-slate-500">${formatDateCL(item.fecha)}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10.5px] font-bold text-slate-500">${formatDateCL(item.fecha)}</span>
+                                ${delBtn}
+                            </div>
                         </div>
                         ${metrics.length ? `<div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">${metrics.join("")}</div>` : ""}
                         ${item.resumen ? `<p class="text-slate-600 leading-snug pt-0.5">${escapeHtml(item.resumen)}</p>` : ""}
@@ -715,7 +1179,231 @@
         }
 
         // ============================================================
-        // 2. MODO TÉCNICO (PIN + ACTIVACIÓN DE STICKER VACÍO)
+        // 1B. VISTA PREVIA DEMO + 3 HERRAMIENTAS INTERACTIVAS CLIENTE
+        // ============================================================
+        function openDemoClientCard() {
+            initComunaSelectOptions();
+            isDemoMode = true;
+            document.getElementById("demo-mode-banner").classList.remove("hidden");
+            const demoEq = {
+                id: currentEquipmentId || "EC-001",
+                primerNombre: "Camila",
+                comuna: "Providencia",
+                ubicacion: "Dormitorio Principal",
+                marca: "Hisense",
+                modelo: "Hi-Vida Inverter",
+                btu: "12.000 BTU",
+                gas: "R32",
+                bomba: "Wipcool P-16",
+                fechaInstalacion: new Date().toISOString().slice(0, 10),
+                garantia: "3 Años EasyCool",
+                cicloMeses: 12
+            };
+            const demoHist = [
+                {
+                    fecha: new Date().toISOString().slice(0, 10),
+                    tipo: "Instalación Certificada",
+                    tempSalida: "10,8 °C",
+                    resumen: "Vacío digital 265 micrones, prueba de hermeticidad y bomba de condensado operativa.",
+                    linkArchivo: ""
+                }
+            ];
+            currentPublicData = { equipo: demoEq, historial: demoHist };
+            renderPublicPassport(demoEq, demoHist);
+            showOnlySection("view-passport");
+        }
+
+        function exitDemoClientCard() {
+            isDemoMode = false;
+            document.getElementById("demo-mode-banner").classList.add("hidden");
+            renderUnregisteredView();
+        }
+
+        function setCopilotTab(tabName) {
+            document.querySelectorAll(".copilot-tab").forEach((btn) => {
+                const active = btn.dataset.ctab === tabName;
+                btn.className = active
+                    ? "copilot-tab py-2.5 px-2 rounded-xl bg-[#212B3B] text-white font-extrabold text-[11px] flex flex-col items-center justify-center gap-1 shadow-xs transition"
+                    : "copilot-tab py-2.5 px-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] flex flex-col items-center justify-center gap-1 transition";
+            });
+            ["consumo", "errores", "referidos"].forEach((t) => {
+                const panel = document.getElementById("ctab-panel-" + t);
+                if (panel) panel.classList.toggle("hidden", t !== tabName);
+            });
+        }
+
+        function initComunaSelectOptions() {
+            const sel = document.getElementById("sim-comuna-select");
+            if (!sel || sel.options.length > 0) return;
+
+            const opts = TARIFAS_COMUNAS_RM.map((item) =>
+                `<option value="${escapeHtml(item.comuna)}">${escapeHtml(item.comuna)} — ${escapeHtml(item.dist)} ($${item.tarifa}/kWh)</option>`
+            );
+            opts.push(`<option value="custom">✏️ Personalizar valor $/kWh de mi boleta</option>`);
+            sel.innerHTML = opts.join("");
+            sel.value = "Providencia";
+        }
+
+        function applyDetectedComuna(comunaName) {
+            initComunaSelectOptions();
+            const sel = document.getElementById("sim-comuna-select");
+            if (!sel) return;
+
+            if (comunaName) {
+                const found = TARIFAS_COMUNAS_RM.find((c) => c.comuna.toLowerCase() === String(comunaName).toLowerCase());
+                if (found) {
+                    sel.value = found.comuna;
+                    document.getElementById("sim-custom-rate-wrap").classList.add("hidden");
+                    return;
+                }
+            }
+            sel.value = "Providencia";
+            document.getElementById("sim-custom-rate-wrap").classList.add("hidden");
+        }
+
+        function onSimComunaChange() {
+            const sel = document.getElementById("sim-comuna-select");
+            const customWrap = document.getElementById("sim-custom-rate-wrap");
+            if (!sel) return;
+
+            if (sel.value === "custom") {
+                customWrap.classList.remove("hidden");
+            } else {
+                customWrap.classList.add("hidden");
+            }
+            updateEnergySimulator();
+        }
+
+        function getActiveKwhRate() {
+            const sel = document.getElementById("sim-comuna-select");
+            if (!sel) return 240;
+            if (sel.value === "custom") {
+                const v = parseInt(document.getElementById("sim-custom-rate").value, 10);
+                return (v >= 50 && v <= 1000) ? v : 240;
+            }
+            const found = TARIFAS_COMUNAS_RM.find((c) => c.comuna === sel.value);
+            return found ? found.tarifa : 240;
+        }
+
+        function parseBtuNumber(btuText) {
+            const digits = String(btuText || "12000").replace(/\D/g, "");
+            const n = parseInt(digits, 10);
+            return n >= 7000 ? n : 12000;
+        }
+
+        function updateEnergySimulator() {
+            const eq = currentPublicData && currentPublicData.equipo;
+            const btuText = (eq && eq.btu) || "12.000 BTU";
+            const btuNum = parseBtuNumber(btuText);
+            const kwhRate = getActiveKwhRate();
+
+            document.getElementById("sim-btu-badge").textContent = `${btuText} Inverter`;
+            document.getElementById("sim-rate-pill").textContent = `$${kwhRate}/kWh`;
+
+            const hours = parseInt(document.getElementById("sim-hours").value, 10) || 4;
+            const temp = parseInt(document.getElementById("sim-temp").value, 10) || 23;
+
+            document.getElementById("sim-hours-val").textContent = `${hours} ${hours === 1 ? "hr" : "hrs"} / día`;
+            document.getElementById("sim-temp-val").textContent = temp >= 23 ? `${temp} °C (Eco)` : `${temp} °C`;
+
+            const baseKwMap = { 9000: 0.40, 12000: 0.52, 18000: 0.78, 22000: 0.95, 24000: 1.05, 36000: 1.55 };
+            const closestBtu = Object.keys(baseKwMap).map(Number).reduce((prev, curr) =>
+                Math.abs(curr - btuNum) < Math.abs(prev - btuNum) ? curr : prev
+            );
+            const baseKw = baseKwMap[closestBtu] || 0.52;
+            const tempFactor = Math.max(0.76, 1 + (23 - temp) * 0.065);
+            const kwhPerHour = baseKw * tempFactor;
+
+            const costPerHour = Math.round(kwhPerHour * kwhRate);
+            const costPerMonth = Math.round(costPerHour * hours * 30);
+
+            document.getElementById("sim-cost-hour").textContent = "$" + costPerHour.toLocaleString("es-CL");
+            document.getElementById("sim-cost-month").textContent = "$" + costPerMonth.toLocaleString("es-CL");
+            document.getElementById("sim-month-sub").textContent = `30 días (${hours} hrs/día)`;
+
+            const tipBox = document.getElementById("sim-eco-tip");
+            if (temp >= 23) {
+                tipBox.className = "rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-[11px] text-emerald-900 font-medium leading-snug";
+                tipBox.innerHTML = `✅ <strong>Punto óptimo Inverter:</strong> Usar tu equipo en ${temp} °C reduce tu boleta de luz hasta en un 30% frente a 19 °C.`;
+            } else {
+                tipBox.className = "rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-[11px] text-amber-950 font-medium leading-snug";
+                tipBox.innerHTML = `💡 <strong>Tip ahorro EasyCool:</strong> Si subes de ${temp} °C a 23 °C, el compresor Inverter baja sus revoluciones y ahorras cerca de un 25%–30% al mes.`;
+            }
+        }
+
+        function initErrorDecoder(brandRaw) {
+            const b = String(brandRaw || "").trim();
+            selectedErrorBrand = ERROR_CODES_DB[b] ? b : "General";
+            const sel = document.getElementById("err-brand-select");
+            if (sel) sel.value = selectedErrorBrand;
+            selectedErrorIndex = 0;
+            renderErrorDecoder();
+        }
+
+        function changeErrorBrand(brand) {
+            selectedErrorBrand = ERROR_CODES_DB[brand] ? brand : "General";
+            selectedErrorIndex = 0;
+            renderErrorDecoder();
+        }
+
+        function selectErrorCode(idx) {
+            selectedErrorIndex = idx;
+            renderErrorDecoder();
+        }
+
+        function renderErrorDecoder() {
+            const list = ERROR_CODES_DB[selectedErrorBrand] || ERROR_CODES_DB.General;
+            const grid = document.getElementById("err-codes-grid");
+
+            grid.innerHTML = list.map((item, idx) => {
+                const active = idx === selectedErrorIndex;
+                return `
+                    <button type="button" onclick="selectErrorCode(${idx})" class="p-2 rounded-xl border text-left transition ${active ? "bg-[#212B3B] text-white border-[#212B3B] shadow-xs" : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"}">
+                        <strong class="block font-mono text-xs font-black">${escapeHtml(item.code)}</strong>
+                        <span class="block text-[9.5px] truncate ${active ? "text-blue-200" : "text-slate-500"}">${escapeHtml(item.label)}</span>
+                    </button>
+                `;
+            }).join("");
+
+            const current = list[selectedErrorIndex] || list[0];
+            document.getElementById("err-detail-title").textContent = `${selectedErrorBrand} • ${current.code} (${current.label})`;
+            document.getElementById("err-detail-severity").textContent = current.severity;
+            document.getElementById("err-detail-meaning").textContent = current.meaning;
+            document.getElementById("err-detail-check").textContent = current.check;
+
+            const eq = currentPublicData && currentPublicData.equipo;
+            const eqId = (eq && eq.id) || currentEquipmentId;
+            const eqBtu = (eq && eq.btu) || "";
+            const waText = `Hola José! Escaneé el QR de mi equipo *${selectedErrorBrand} ${eqBtu}* (Código *${eqId}*) y me aparece el aviso *${current.code} (${current.label})*. ¿Me puedes ayudar a revisarlo?`;
+            document.getElementById("err-wa-btn").href = `https://wa.me/${WA_EASYCOOL}?text=${encodeURIComponent(waText)}`;
+        }
+
+        function initReferralCard(eqId) {
+            const code = eqId || currentEquipmentId || "EC-001";
+            document.getElementById("ref-code-display").textContent = code;
+            const shareText = `¡Hola! Te recomiendo a *EasyCool Climatización* ❄️ Me instalaron/mantuvieron el aire acondicionado impecable y con garantía. Si cotizas con ellos diles que vas de mi parte con el código *${code}*. Mira su catálogo acá: https://easycoolclimatizacion.com/#catalogo`;
+            document.getElementById("ref-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        }
+
+        function copyReferralCode() {
+            const code = document.getElementById("ref-code-display").textContent.trim();
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = code;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                showToast(`🎁 Código ${code} copiado`);
+            } catch (e) {
+                showToast("Código: " + code);
+            }
+        }
+
+        // ============================================================
+        // 2. MODO TÉCNICO (PIN + ACTIVACIÓN + EDITAR / LIBERAR)
         // ============================================================
         function handleTechButton() {
             if (techUnlocked) {
@@ -841,6 +1529,161 @@
         }
 
         // ============================================================
+        // 2B. EDITAR / REASIGNAR Y LIBERAR STICKER
+        // ============================================================
+        function setSelectSafe(selectId, val) {
+            const sel = document.getElementById(selectId);
+            if (!sel || !val) return;
+            const exists = Array.from(sel.options).some((o) => o.value === String(val));
+            if (exists) sel.value = String(val);
+        }
+
+        function openEditEquipoModal() {
+            const eq = currentPrivateData && currentPrivateData.equipo;
+            if (!eq) {
+                showToast("Disponible cuando el equipo esté registrado en vivo");
+                return;
+            }
+            document.getElementById("edit-eq-id-label").textContent = eq.id || currentEquipmentId;
+            document.getElementById("edit-cliente").value = eq.cliente || "";
+            document.getElementById("edit-telefono").value = eq.telefono || "";
+            document.getElementById("edit-ubicacion").value = eq.ubicacion || "";
+            document.getElementById("edit-direccion").value = eq.direccion || "";
+            setSelectSafe("edit-marca", eq.marca);
+            setSelectSafe("edit-btu", eq.btu);
+            setSelectSafe("edit-gas", eq.gas);
+            document.getElementById("edit-modelo").value = eq.modelo || "";
+            document.getElementById("edit-serie").value = eq.serie || "";
+            setSelectSafe("edit-bomba", eq.bomba);
+            document.getElementById("edit-fecha").value = eq.fechaInstalacion || new Date().toISOString().slice(0, 10);
+            setSelectSafe("edit-garantia", eq.garantia);
+            setSelectSafe("edit-ciclo", String(eq.cicloMeses || 12));
+            document.getElementById("edit-notas").value = eq.notas || "";
+
+            document.getElementById("modal-edit-equipo").classList.remove("hidden");
+        }
+
+        function closeEditEquipoModal() {
+            document.getElementById("modal-edit-equipo").classList.add("hidden");
+        }
+
+        async function submitEditEquipo(e) {
+            e.preventDefault();
+            const pin = getSavedPin();
+            if (!pin) return;
+
+            const btn = document.getElementById("btn-save-edit-eq");
+            btn.disabled = true;
+            btn.textContent = "Guardando cambios...";
+
+            const payload = {
+                pin: pin,
+                action: "update_equipo",
+                id: currentEquipmentId,
+                cliente: document.getElementById("edit-cliente").value.trim(),
+                telefono: document.getElementById("edit-telefono").value.trim(),
+                direccion: document.getElementById("edit-direccion").value.trim(),
+                ubicacion: document.getElementById("edit-ubicacion").value.trim(),
+                marca: document.getElementById("edit-marca").value,
+                modelo: document.getElementById("edit-modelo").value.trim(),
+                btu: document.getElementById("edit-btu").value,
+                gas: document.getElementById("edit-gas").value,
+                serie: document.getElementById("edit-serie").value.trim(),
+                bomba: document.getElementById("edit-bomba").value,
+                fechaInstalacion: document.getElementById("edit-fecha").value,
+                garantia: document.getElementById("edit-garantia").value,
+                cicloMeses: Number(document.getElementById("edit-ciclo").value) || 12,
+                notas: document.getElementById("edit-notas").value.trim()
+            };
+
+            try {
+                const res = await fetch(getApiUrl(), {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || "Actualiza Apps Script para editar");
+                }
+                closeEditEquipoModal();
+                showToast("✅ Datos del equipo actualizados");
+                await loadPassport();
+            } catch (err) {
+                showToast("Error: " + String(err.message || err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Guardar Cambios";
+            }
+        }
+
+        function openLiberarModal() {
+            document.getElementById("lib-id-label").textContent = currentEquipmentId;
+            document.getElementById("modal-liberar").classList.remove("hidden");
+        }
+
+        function closeLiberarModal() {
+            document.getElementById("modal-liberar").classList.add("hidden");
+        }
+
+        async function confirmLiberarSticker() {
+            const pin = getSavedPin();
+            if (!pin) return;
+
+            const btn = document.getElementById("btn-confirm-liberar");
+            btn.disabled = true;
+            btn.textContent = "Liberando...";
+
+            try {
+                const res = await fetch(getApiUrl(), {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        pin: pin,
+                        action: "liberar_equipo",
+                        id: currentEquipmentId,
+                        borrarBitacora: document.getElementById("chk-borrar-bitacora").checked
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || "Actualiza Apps Script para liberar");
+                }
+                closeLiberarModal();
+                showToast(`🔄 Sticker ${currentEquipmentId} liberado`);
+                await loadPassport();
+            } catch (err) {
+                showToast("Error: " + String(err.message || err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Sí, Liberar";
+            }
+        }
+
+        async function deleteVisitaBitacora(idVisita) {
+            const pin = getSavedPin();
+            if (!pin || !idVisita) return;
+            showToast("Eliminando visita...");
+            try {
+                const res = await fetch(getApiUrl(), {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        pin: pin,
+                        action: "delete_bitacora",
+                        id: idVisita
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error((data && data.error) || "No se pudo borrar");
+                showToast("🗑️ Visita eliminada");
+                await loadPassport();
+            } catch (err) {
+                showToast("Error: " + String(err.message || err));
+            }
+        }
+
+        // ============================================================
         // 3. ACTIVAR STICKER NUEVO EN GOOGLE SHEETS
         // ============================================================
         async function submitActivateEquipment(e) {
@@ -913,7 +1756,6 @@
             return new Promise((resolve, reject) => {
                 if (!file) return resolve(null);
 
-                // Si es imagen, comprimir para cuidar los 5 GB de Drive (~150 KB)
                 if (file.type && file.type.startsWith("image/")) {
                     const reader = new FileReader();
                     reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
@@ -942,7 +1784,6 @@
                     return;
                 }
 
-                // Si es PDF u otro documento (máximo 8 MB)
                 if (file.size > 8 * 1024 * 1024) {
                     return reject(new Error("El PDF supera los 8 MB. Comprímelo antes de subir."));
                 }
